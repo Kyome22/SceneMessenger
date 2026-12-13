@@ -28,13 +28,13 @@ import SwiftUI
     }
 
     func close() {
-        windows.forEach { $0.close() }
-    }
-
-    func reopen(windows makeWindows: () -> [NSWindow]) {
         let presentedWindows = windows
         windows = []
         presentedWindows.forEach { $0.close() }
+    }
+
+    func reopen(windows makeWindows: () -> [NSWindow]) {
+        close()
         open(windows: makeWindows)
     }
 
