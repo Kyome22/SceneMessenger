@@ -26,13 +26,13 @@ import SwiftUI
     }
 
     func close() {
-        window?.close()
-    }
-
-    func reopen(window makeWindow: () -> NSWindow?) {
         let presentedWindow = window
         window = nil
         presentedWindow?.close()
+    }
+
+    func reopen(window makeWindow: () -> NSWindow?) {
+        close()
         open(window: makeWindow)
     }
 
