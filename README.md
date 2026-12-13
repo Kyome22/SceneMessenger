@@ -111,6 +111,19 @@ When the item's `id` changes while the window is presented, the window is closed
 
 `MultiWindowScene` works the same way, but its closure returns an array of windows.
 
+> [!NOTE]
+> `WindowScene` and `MultiWindowScene` call `center()` on each window right before showing it, so the position passed to `contentRect` is not kept.
+> `center()` uses the area without the menu bar and the Dock, so it also moves a window that covers the whole screen.
+
+To place a window yourself, override `center()`.
+
+```swift
+final class OverlayPanel: NSPanel {
+    // Keep the frame passed to init.
+    override func center() {}
+}
+```
+
 ### Alert
 
 Pass the binding to SwiftUI's `AlertScene` (macOS 15.0+).
