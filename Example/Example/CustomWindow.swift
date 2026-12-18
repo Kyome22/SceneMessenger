@@ -1,6 +1,8 @@
 import SwiftUI
 
-final class CustomWindow: NSWindow {
+final class CustomWindow: NSWindow, NSWindowDelegate {
+    private let keyState = WindowKeyState()
+
     init<Content: View>(@ViewBuilder content: () -> Content) {
         super.init(
             contentRect: .zero,
@@ -11,7 +13,16 @@ final class CustomWindow: NSWindow {
         level = .floating
         collectionBehavior = [.canJoinAllSpaces]
         alphaValue = .zero
-        contentView = NSHostingView(rootView: content())
+        contentView = NSHostingView(rootView: content().environment(keyState))
+        delegate = self
+    }
+
+    func windowDidBecomeKey(_ notification: Notification) {
+        keyState.isKey = true
+    }
+
+    func windowDidResignKey(_ notification: Notification) {
+        keyState.isKey = false
     }
 
     override func orderFrontRegardless() {
