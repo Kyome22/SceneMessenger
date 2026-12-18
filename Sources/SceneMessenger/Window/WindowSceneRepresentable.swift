@@ -8,7 +8,7 @@
 
 import SwiftUI
 
-@MainActor final class WindowSceneRepresentable: NSObject, NSWindowDelegate {
+@MainActor final class WindowSceneRepresentable: NSObject {
     var window: NSWindow?
     var closeAction: () -> Void
 
@@ -20,7 +20,12 @@ import SwiftUI
         guard window == nil, let newWindow = makeWindow() else { return }
         window = newWindow
         newWindow.isReleasedWhenClosed = false
-        newWindow.delegate = self
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(windowWillClose(_:)),
+            name: NSWindow.willCloseNotification,
+            object: newWindow
+        )
         newWindow.center()
         newWindow.orderFrontRegardless()
     }
@@ -36,8 +41,10 @@ import SwiftUI
         open(window: makeWindow)
     }
 
-    func windowWillClose(_ notification: Notification) {
-        if let _window = notification.object as? NSWindow, _window === window {
+    @objc private func windowWillClose(_ notification: Notification) {
+        guard let closingWindow = notification.object as? NSWindow else { return }
+        NotificationCenter.default.removeObserver(self, name: NSWindow.willCloseNotification, object: closingWindow)
+        if closingWindow === window {
             window = nil
             closeAction()
         }

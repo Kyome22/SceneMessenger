@@ -124,6 +124,51 @@ final class OverlayPanel: NSPanel {
 }
 ```
 
+#### Window delegate
+
+`WindowScene` and `MultiWindowScene` do not use `NSWindow.delegate`, so you can set your own delegate at any time to receive window events.
+
+```swift
+@MainActor @Observable final class WindowKeyState {
+    var isKey = false
+}
+```
+
+```swift
+final class CustomWindow: NSWindow, NSWindowDelegate {
+    private let keyState = WindowKeyState()
+
+    init<Content: View>(@ViewBuilder content: () -> Content) {
+        super.init(
+            contentRect: .zero,
+            styleMask: [.titled, .closable, .miniaturizable, .resizable],
+            backing: .buffered,
+            defer: false
+        )
+        contentView = NSHostingView(rootView: content().environment(keyState))
+        delegate = self
+    }
+
+    func windowDidBecomeKey(_ notification: Notification) {
+        keyState.isKey = true
+    }
+
+    func windowDidResignKey(_ notification: Notification) {
+        keyState.isKey = false
+    }
+}
+```
+
+```swift
+struct ContentView: View {
+    @Environment(WindowKeyState.self) private var keyState
+
+    var body: some View {
+        Text(keyState.isKey ? "This window is key." : "This window is not key.")
+    }
+}
+```
+
 ### Alert
 
 Pass the binding to SwiftUI's `AlertScene` (macOS 15.0+).
