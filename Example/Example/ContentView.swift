@@ -2,6 +2,7 @@ import SwiftUI
 import SceneMessenger
 
 struct ContentView: View {
+    @Environment(WindowKeyState.self) private var keyState
     var name: String?
 
     var body: some View {
@@ -11,6 +12,8 @@ struct ContentView: View {
             }  else {
                 Text("Hello, world!")
             }
+            Text(keyState.isKey ? "This window is key." : "This window is not key.")
+                .foregroundStyle(.secondary)
         }
         .fixedSize()
         .padding()
@@ -19,4 +22,5 @@ struct ContentView: View {
 
 #Preview {
     ContentView(name: nil)
+        .environment(WindowKeyState())
 }

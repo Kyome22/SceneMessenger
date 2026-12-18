@@ -8,7 +8,7 @@
 
 import SwiftUI
 
-@MainActor final class MultiWindowSceneRepresentable: NSObject, NSWindowDelegate {
+@MainActor final class MultiWindowSceneRepresentable: NSObject {
     var windows = [NSWindow]()
     var closeAction: () -> Void
 
@@ -21,7 +21,12 @@ import SwiftUI
         windows = makeWindows()
         windows.forEach { window in
             window.isReleasedWhenClosed = false
-            window.delegate = self
+            NotificationCenter.default.addObserver(
+                self,
+                selector: #selector(windowWillClose(_:)),
+                name: NSWindow.willCloseNotification,
+                object: window
+            )
             window.center()
             window.orderFrontRegardless()
         }
@@ -38,9 +43,11 @@ import SwiftUI
         open(windows: makeWindows)
     }
 
-    func windowWillClose(_ notification: Notification) {
-        if let _window = notification.object as? NSWindow, windows.contains(_window) {
-            windows.removeAll { $0 === _window }
+    @objc private func windowWillClose(_ notification: Notification) {
+        guard let closingWindow = notification.object as? NSWindow else { return }
+        NotificationCenter.default.removeObserver(self, name: NSWindow.willCloseNotification, object: closingWindow)
+        if windows.contains(closingWindow) {
+            windows.removeAll { $0 === closingWindow }
             closeAction()
         }
     }
